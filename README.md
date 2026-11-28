@@ -30,55 +30,21 @@ Install [Node.js](https://nodejs.org), [Bun](https://bun.com) 1.4.5 and, for the
 
 ### Dev server
 
-| Browser                | Command                            |
-| ---------------------- | ---------------------------------- |
-| Edge (default)         | `bun run dev`                      |
-| Edge (with profile)    | `bun run dev:edge:with-profile`    |
-| Chrome                 | `bun run dev:chrome`               |
-| Chrome (with profile)  | `bun run dev:with-profile`         |
-| Opera                  | `bun run dev:opera`                |
-| Opera (with profile)   | `bun run dev:opera:with-profile`   |
-| Firefox                | `bun run dev:firefox`              |
-| Firefox (with profile) | `bun run dev:firefox:with-profile` |
-| Edge, in Hebrew        | `bun run dev:rtl`                  |
+| Browser          | Command               |
+| ---------------- | --------------------- |
+| Chrome (default) | `bun run dev`         |
+| Edge             | `bun run dev:edge`    |
+| Opera            | `bun run dev:opera`   |
+| Firefox          | `bun run dev:firefox` |
+| Edge, in Hebrew  | `bun run dev:rtl`     |
 
-It builds the extension (production mode, into `build/<browser>-mv3-prod`), launches the browser with it
-sideloaded, and rebuilds whenever `src/`, `wxt.config.ts`, `package.json`, `bun.lock` or an env file
-changes. YouTube tabs stay open and are never reloaded:
-
-| What changed                                         | What happens                                                                   |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------ |
-| A Svelte component or the popup's stylesheet         | It is swapped in place                                                         |
-| Something only the popup loads that can't be swapped | The open popup pages reload                                                    |
-| Anything else, such as a script or the manifest      | The extension reloads and the new content scripts replace the old ones in tabs |
-| A build error                                        | The browser keeps the last good build until the next save                      |
-
-An extension reload closes the extension's own pages, such as an open popup tab, and the replaced
-content scripts start with fresh state
-
-#### Browsers and profiles
-
-- Chrome runs as Chrome for Testing, downloaded into `.chrome-for-testing/` on first use, since branded
-  Chrome no longer sideloads from the command line
-- Profiles live beside the repository, in `../youtube-like-dislike-shortcut-profiles/`. By default a
-  temporary one starts empty on every run; "with profile" keeps one, seeded from your own browser's
-  bookmarks (Firefox: session files)
-- The remote debugging port is 9225 (Firefox: Marionette on 2828). `bun run dev --help` lists the options
-
-#### How it works
-
-The dev server is two Rust crates, adapted from
-[youtube-downloader](https://github.com/avi12/youtube-downloader):
-
-- [dev-server](dev-server) - file watching, rebuild decisions and the debugging protocols
-- [tools](tools) - the `devtool` binary: builds, hot swapping and browsers
-
-Builds are written to `build/.staging` and then synced into the loaded directory, so it is never empty
-or partial. Editor scratch files (`*.tmp.*`, `*~`, swap files) never start a build. To undo a running
-content script, a registry prepended to the built scripts records its listeners, observers and timers.
-That registry and the `scripting` and `webNavigation` permissions exist in dev builds only
-
-Test the crates with `bun run dev-server:test` and `bun run tools:test`
+The dev server is [ext-dev-server](https://github.com/avi12/ext-dev-server), pinned in `package.json`
+and configured in `devserver.toml`. It builds the extension into `build/<browser>-mv3-development`,
+launches the browser with it in a muted copy of your own browser profile (under `user-profiles/`), and
+on every save hot swaps the rebuild in: content scripts, styles and the background change in place, the
+popup swaps its Svelte components keeping their state, and YouTube tabs never reload. Chromium serves
+remote debugging on port 9225 (Firefox: Marionette on 2829); each session logs to
+`.dev-logs/<browser>.log`
 
 ### Build
 
@@ -107,7 +73,7 @@ in the gitignored `keys/` folder on the first run - keep it, since it fixes the 
 The repo includes `.mcp.json` with two MCP servers for browser automation:
 
 - [chrome-devtools-mcp](https://npm.im/chrome-devtools-mcp) - connects to any Chromium-based browser via remote debugging on port 9225
-- [firefox-devtools-mcp](https://npm.im/firefox-devtools-mcp) - connects to Firefox via Marionette on port 2828
+- [firefox-devtools-mcp](https://npm.im/firefox-devtools-mcp) - connects to Firefox via Marionette on port 2829
 
 ## Contribution
 
