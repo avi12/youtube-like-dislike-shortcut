@@ -1,0 +1,19 @@
+# The shared dev server's settings (ext-dev-server); everything else keeps its default
+start-url = "https://www.youtube.com/watch?v=aiSla-5xq3w"
+output-directory = "build"
+output-template = "{browser}-mv3-development"
+
+# scripts/*.mjs and .mcp.json reach the dev browser on 9225
+[ports]
+chrome = 9225
+edge = 9225
+opera = 9225
+
+[pages]
+"popup.html" = "hot"
+
+[swap]
+# ytr-rate-context hooks the page's fetch and innertube calls
+track-main-world = true
+# The YouTube Music port is cut when the background swaps, so the script connects again
+rerun-after-background-swap = ["content-scripts/ytmusic-command.js"]

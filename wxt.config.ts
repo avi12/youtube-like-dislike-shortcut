@@ -116,7 +116,7 @@ export default defineConfig({
   outDir: "build",
   outDirTemplate: "{{browser}}-mv{{manifestVersion}}-{{mode}}",
   zip: {
-    excludeSources: [...parseGitignoreAsExcludes(), "dev-server/**", "tools/**"],
+    excludeSources: parseGitignoreAsExcludes(),
     artifactTemplate: "{{name}}-{{version}}-{{browser}}.zip",
     sourcesTemplate: "{{name}}-{{version}}-{{browser}}-source.zip"
   },
