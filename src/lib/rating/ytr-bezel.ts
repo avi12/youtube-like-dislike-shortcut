@@ -1,9 +1,9 @@
-import { isHtmlElement } from "@/lib/dom-guards";
-import { createIconElement, svgs } from "@/lib/icons";
-import { type Rating } from "@/lib/types";
-import { SELECTORS } from "@/lib/utils-initials";
+import { createIconElement, svgs } from "@/lib/rating/icons";
+import { isHtmlElement } from "@/lib/shared/dom-guards";
+import { type Rating } from "@/lib/shared/types";
+import { SELECTORS } from "@/lib/shared/utils-initials";
 
-import "@/lib/ytr-bezel.css";
+import "@/lib/rating/ytr-bezel.css";
 
 const FALLBACK_BEZEL_CLASS = "ytr-fallback-bezel";
 const PLAY_BUTTON_SELECTORS = [".ytp-play-button", ".player-control-play-pause-icon"];

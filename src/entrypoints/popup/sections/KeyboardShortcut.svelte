@@ -12,7 +12,7 @@
     keys,
     ShortcutType
   } from "@/entrypoints/popup/sections/keyboard.svelte.js";
-  import { isModifier, keyToModifier, MODIFIER_KEYCODES, modifierToKey } from "@/lib/utils-initials";
+  import { isModifier, keyToModifier, MODIFIER_KEYCODES, modifierToKey } from "@/lib/shared/utils-initials";
 
   interface Props {
     type: ShortcutType;

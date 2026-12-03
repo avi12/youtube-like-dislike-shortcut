@@ -1,6 +1,6 @@
-import { settings } from "@/lib/settings";
-import { getActionPressed, ShortcutType } from "@/lib/utils-initials";
-import { rateVideo } from "@/lib/ytr-buttons";
+import { rateVideo } from "@/lib/rating/ytr-buttons";
+import { settings } from "@/lib/settings/settings";
+import { getActionPressed, ShortcutType } from "@/lib/shared/utils-initials";
 
 async function rateIfNeeded(event: KeyboardEvent) {
   switch (

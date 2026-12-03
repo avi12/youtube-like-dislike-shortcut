@@ -1,7 +1,7 @@
-import { Rating } from "@/lib/types";
-import { DomAttribute, getCurrentSurface, SELECTORS, Surface } from "@/lib/utils-initials";
-import { showRateBezel } from "@/lib/ytr-bezel";
-import { RateAction, sendRateRequest } from "@/lib/ytr-messaging";
+import { showRateBezel } from "@/lib/rating/ytr-bezel";
+import { RateAction, sendRateRequest } from "@/lib/rating/ytr-messaging";
+import { Rating } from "@/lib/shared/types";
+import { DomAttribute, getCurrentSurface, SELECTORS, Surface } from "@/lib/shared/utils-initials";
 
 let gLastRating = Rating.LIKE;
 

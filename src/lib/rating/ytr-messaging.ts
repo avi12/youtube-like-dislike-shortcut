@@ -1,8 +1,8 @@
 import { defineCustomEventMessaging } from "@webext-core/messaging/page";
 
-import { innertubeContextSchema } from "@/lib/innertube";
-import { z } from "@/lib/zod";
-import { createGuard } from "@/lib/zod-guard";
+import { innertubeContextSchema } from "@/lib/rating/innertube";
+import { z } from "@/lib/shared/zod";
+import { createGuard } from "@/lib/shared/zod-guard";
 
 export enum RateAction {
   LIKE = "like",

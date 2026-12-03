@@ -4,8 +4,8 @@
   import ThemeDark from "@/entrypoints/popup/Header/themes/ThemeDark.svelte";
   import ThemeLight from "@/entrypoints/popup/Header/themes/ThemeLight.svelte";
   import { theme } from "@/entrypoints/popup/Header/themes/theme.svelte.js";
-  import { settings } from "@/lib/settings";
-  import { ThemeMode } from "@/lib/theme-mode";
+  import { settings } from "@/lib/settings/settings";
+  import { ThemeMode } from "@/lib/settings/theme-mode";
 
   const CSS_CLASS_QUICK_TRANSITION = "quick-transition";
 

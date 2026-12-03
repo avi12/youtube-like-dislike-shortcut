@@ -1,5 +1,5 @@
-import { settings } from "@/lib/settings";
-import { getCurrentSurface } from "@/lib/utils-initials";
+import { settings } from "@/lib/settings/settings";
+import { getCurrentSurface } from "@/lib/shared/utils-initials";
 
 export async function getIsCurrentSurfaceEnabled() {
   const enabledSurfaces = await settings.enabledSurfaces.read();

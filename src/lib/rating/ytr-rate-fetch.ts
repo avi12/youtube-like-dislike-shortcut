@@ -4,8 +4,8 @@ import {
   type RateParamField,
   type ToggleButtonViewModelContainer,
   watchDataSchema
-} from "@/lib/innertube";
-import { RateAction, type RateContext } from "@/lib/ytr-messaging";
+} from "@/lib/rating/innertube";
+import { RateAction, type RateContext } from "@/lib/rating/ytr-messaging";
 
 const LIKE_API_URLS: Record<RateAction, string> = {
   [RateAction.LIKE]: "/youtubei/v1/like/like",

@@ -1,8 +1,8 @@
-import { settings } from "@/lib/settings";
-import { Rating } from "@/lib/types";
-import { getActionPressed, ShortcutType } from "@/lib/utils-initials";
-import { showRateBezel } from "@/lib/ytr-bezel";
-import { RateAction, sendRateRequest } from "@/lib/ytr-messaging";
+import { showRateBezel } from "@/lib/rating/ytr-bezel";
+import { RateAction, sendRateRequest } from "@/lib/rating/ytr-messaging";
+import { settings } from "@/lib/settings/settings";
+import { Rating } from "@/lib/shared/types";
+import { getActionPressed, ShortcutType } from "@/lib/shared/utils-initials";
 
 const ratingForAction: Record<RateAction, Rating | null> = {
   [RateAction.LIKE]: Rating.LIKE,

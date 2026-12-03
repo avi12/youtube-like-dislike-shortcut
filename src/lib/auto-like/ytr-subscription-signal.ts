@@ -1,6 +1,6 @@
-import { isCustomEvent } from "@/lib/dom-guards";
-import { z } from "@/lib/zod";
-import { createGuard } from "@/lib/zod-guard";
+import { isCustomEvent } from "@/lib/shared/dom-guards";
+import { z } from "@/lib/shared/zod";
+import { createGuard } from "@/lib/shared/zod-guard";
 
 export enum SubscriptionDecision {
   CLAIMED = "claimed",

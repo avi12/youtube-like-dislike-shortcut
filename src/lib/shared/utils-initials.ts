@@ -1,4 +1,4 @@
-import { type ButtonTriggers, type Modifier, MODIFIER_KEYS } from "@/lib/button-triggers";
+import { type ButtonTriggers, type Modifier, MODIFIER_KEYS } from "@/lib/settings/button-triggers";
 
 export enum StorageKey {
   KEYBOARD_SHORTCUTS = "local:keyboardShortcuts",

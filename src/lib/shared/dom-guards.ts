@@ -1,5 +1,5 @@
-import { z } from "@/lib/zod";
-import { createLazyGuard } from "@/lib/zod-guard";
+import { z } from "@/lib/shared/zod";
+import { createLazyGuard } from "@/lib/shared/zod-guard";
 
 export const isElement = createLazyGuard(() => z.instanceof(Element));
 export const isHtmlElement = createLazyGuard(() => z.instanceof(HTMLElement));

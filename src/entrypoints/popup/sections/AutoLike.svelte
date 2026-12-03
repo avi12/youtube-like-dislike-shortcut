@@ -3,7 +3,7 @@
   import ToggleSwitch from "@/entrypoints/popup/components/ToggleSwitch.svelte";
   import Surfaces from "@/entrypoints/popup/sections/Surfaces.svelte";
   import { keys } from "@/entrypoints/popup/sections/keyboard.svelte.js";
-  import { type EnabledSurfaces, settings } from "@/lib/settings";
+  import { type EnabledSurfaces, settings } from "@/lib/settings/settings";
 
   interface Props {
     enabledSurfaces: EnabledSurfaces;

@@ -1,22 +1,22 @@
 import { mount, unmount } from "svelte";
 
-import { isAnchorElement, isElement, isHtmlElement, isVideoElement } from "@/lib/dom-guards";
-import { settings } from "@/lib/settings";
-import { getIsCurrentSurfaceEnabled, watchIsCurrentSurfaceEnabled } from "@/lib/surfaces";
-import { DomAttribute, OBSERVER_OPTIONS, SELECTORS, UrlParam } from "@/lib/utils-initials";
-import { getWatchedSeconds } from "@/lib/watch-progress";
-import { getRatedButton, rateVideo } from "@/lib/ytr-buttons";
-import { YtrMessage, ytrMessenger } from "@/lib/ytr-messaging";
-import { getSubscriptionDecision, onSubscriptionDecision } from "@/lib/ytr-subscription-signal";
-import { z } from "@/lib/zod";
-
-import CsuiAutoLikePercent from "./auto-like-percentage.content/CsuiAutoLikePercent.svelte";
+import CsuiAutoLikePercent from "@/lib/auto-like/CsuiAutoLikePercent.svelte";
+import { onRateButtonUse } from "@/lib/auto-like/rate-button-use";
 import {
   getIsFreshMountAllowed,
   getIsUnmountRequired,
   sharedState,
   watchMountState
-} from "./auto-like-percentage.content/states.svelte";
+} from "@/lib/auto-like/states.svelte";
+import { getWatchedSeconds } from "@/lib/auto-like/watch-progress";
+import { getSubscriptionDecision, onSubscriptionDecision } from "@/lib/auto-like/ytr-subscription-signal";
+import { getRatedButton, rateVideo } from "@/lib/rating/ytr-buttons";
+import { YtrMessage, ytrMessenger } from "@/lib/rating/ytr-messaging";
+import { settings } from "@/lib/settings/settings";
+import { getIsCurrentSurfaceEnabled, watchIsCurrentSurfaceEnabled } from "@/lib/settings/surfaces";
+import { isAnchorElement, isElement, isVideoElement } from "@/lib/shared/dom-guards";
+import { DomAttribute, OBSERVER_OPTIONS, SELECTORS, UrlParam } from "@/lib/shared/utils-initials";
+import { z } from "@/lib/shared/zod";
 
 const PERCENT = 100;
 
@@ -316,24 +316,12 @@ export default defineContentScript({
       { capture: true }
     );
 
-    function markUserInteractedIfRateButton(event: Event) {
-      const { target: elTarget } = event;
-      const isTargetElement = isHtmlElement(elTarget);
-      if (!isTargetElement) {
-        return;
+    onRateButtonUse({
+      selector: SELECTORS.TOGGLE_BUTTONS_MUSIC_VIDEO,
+      callback() {
+        sharedState.isUserInteracted = true;
+        window.ytrUserInteracted = true;
       }
-
-      const isInsideRateButtons = Boolean(elTarget.closest(SELECTORS.TOGGLE_BUTTONS_MUSIC_VIDEO));
-      if (!isInsideRateButtons) {
-        return;
-      }
-
-      sharedState.isUserInteracted = true;
-      window.ytrUserInteracted = true;
-    }
-
-    document.addEventListener("pointerdown", markUserInteractedIfRateButton, { capture: true });
-    document.addEventListener("keydown", markUserInteractedIfRateButton, { capture: true });
-    document.addEventListener("click", markUserInteractedIfRateButton);
+    });
   }
 });

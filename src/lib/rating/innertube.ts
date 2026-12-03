@@ -1,4 +1,4 @@
-import { z } from "@/lib/zod";
+import { z } from "@/lib/shared/zod";
 
 // Field names confirmed against real `ytInitialData` and `/youtubei/v1/next` responses via DevTools.
 // YouTube publishes no official documentation for Innertube, and these names occasionally change

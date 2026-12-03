@@ -1,7 +1,7 @@
 import { mount } from "svelte";
 
 import { initializeKeys } from "@/entrypoints/popup/sections/keyboard.svelte.js";
-import { settings } from "@/lib/settings";
+import { settings } from "@/lib/settings/settings";
 
 import Popup from "./Popup.svelte";
 

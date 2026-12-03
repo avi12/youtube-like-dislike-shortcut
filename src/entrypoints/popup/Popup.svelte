@@ -1,8 +1,8 @@
 <script lang="ts">
   import Card from "./Card.svelte";
   import Header from "./Header/Header.svelte";
-  import { type ThemeMode } from "@/lib/theme-mode";
-  import { type EnabledSurfaces } from "@/lib/settings";
+  import { type ThemeMode } from "@/lib/settings/theme-mode";
+  import { type EnabledSurfaces } from "@/lib/settings/settings";
 
   interface Props {
     selectedTheme: ThemeMode;

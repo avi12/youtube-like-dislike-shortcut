@@ -4,8 +4,8 @@ import type { Plugin } from "vite";
 import { defineConfig } from "wxt";
 
 import packageJson from "./package.json" with { type: "json" };
-import { MusicCommand } from "./src/lib/ytmusic-command";
-import { z } from "./src/lib/zod";
+import { MusicCommand } from "./src/lib/shared/ytmusic-command";
+import { z } from "./src/lib/shared/zod";
 
 function parseGitignoreAsExcludes() {
   // The sources zip carries no dotfiles, so a build from it has no .gitignore to read

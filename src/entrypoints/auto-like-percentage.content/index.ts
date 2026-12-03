@@ -1,60 +1,28 @@
-import { mount, unmount } from "svelte";
-
-import { isElement, isHtmlElement, isVideoElement } from "@/lib/dom-guards";
-import { settings } from "@/lib/settings";
-import { getIsCurrentSurfaceEnabled, watchIsCurrentSurfaceEnabled } from "@/lib/surfaces";
+import { onRateButtonUse } from "@/lib/auto-like/rate-button-use";
 import {
-  DomAttribute,
+  getIsFreshMountAllowed,
+  getIsUnmountRequired,
+  sharedState,
+  watchMountState
+} from "@/lib/auto-like/states.svelte";
+import { clearWatchedPercentage, getWatchedSeconds, saveWatchedPercentage } from "@/lib/auto-like/watch-progress";
+import { getSubscriptionDecision, onSubscriptionDecision } from "@/lib/auto-like/ytr-subscription-signal";
+import { rateVideo } from "@/lib/rating/ytr-buttons";
+import { settings } from "@/lib/settings/settings";
+import { getIsCurrentSurfaceEnabled, watchIsCurrentSurfaceEnabled } from "@/lib/settings/surfaces";
+import { isVideoElement } from "@/lib/shared/dom-guards";
+import {
   getCurrentSurface,
   getVisibleElement,
   OBSERVER_OPTIONS,
   SELECTORS,
-  Surface,
-  YoutubeEvent
-} from "@/lib/utils-initials";
-import {
-  clearWatchedPercentage,
-  getWatchedSeconds,
-  loadWatchedPercentage,
-  saveWatchedPercentage
-} from "@/lib/watch-progress";
-import { getRatedButton, rateVideo } from "@/lib/ytr-buttons";
-import { getSubscriptionDecision, onSubscriptionDecision } from "@/lib/ytr-subscription-signal";
+  Surface
+} from "@/lib/shared/utils-initials";
 
-import CsuiAutoLikePercent from "./CsuiAutoLikePercent.svelte";
-import { getIsFreshMountAllowed, getIsUnmountRequired, sharedState, watchMountState } from "./states.svelte";
+import { mountUi, unmountUi } from "./counter-mounts";
+import { watchForInitialRating } from "./rating-watch";
 
 const PERCENT = 100;
-
-enum CsuiElementName {
-  PERCENTAGE = "ytr-percentage",
-  PERCENTAGE_FULLSCREEN = "ytr-percentage-fullscreen"
-}
-
-interface UiManager {
-  name: CsuiElementName;
-  selector: string;
-  append: "first" | "before" | "after";
-  shadowUi: Awaited<ReturnType<typeof createShadowRootUi>> | null;
-  isMounting: boolean;
-}
-
-const uiManagers: UiManager[] = [
-  {
-    name: CsuiElementName.PERCENTAGE,
-    selector: SELECTORS.PERCENTAGE_CONTAINER,
-    append: "first",
-    shadowUi: null,
-    isMounting: false
-  },
-  {
-    name: CsuiElementName.PERCENTAGE_FULLSCREEN,
-    selector: SELECTORS.PERCENTAGE_CONTAINER_FULLSCREEN,
-    append: "before",
-    shadowUi: null,
-    isMounting: false
-  }
-];
 
 function getIsAdPlaying() {
   return Boolean(document.querySelector(SELECTORS.AD_OVERLAY));
@@ -62,92 +30,6 @@ function getIsAdPlaying() {
 
 function getIsLiveOrPremiere() {
   return Boolean(getVisibleElement(SELECTORS.LIVE_BADGE));
-}
-
-let ratingWatchObserver: MutationObserver | null = null;
-let navigateFinishController: AbortController | null = null;
-let isInitialRatingCheckPending = true;
-
-function watchForInitialRating() {
-  ratingWatchObserver?.disconnect();
-  ratingWatchObserver = null;
-  navigateFinishController?.abort();
-  navigateFinishController = null;
-
-  sharedState.isRatingResolved = false;
-  sharedState.isRatedInitially = false;
-  sharedState.isCurrentlyRated = false;
-  sharedState.isUserInteracted = false;
-  sharedState.percentageWatched = 0;
-  sharedState.lastTimeUpdate = 0;
-  window.ytrUserInteracted = false;
-
-  const hrefWhenStarted = location.href;
-  void loadWatchedPercentage().then(savedPercentage => {
-    const isSameVideo = location.href === hrefWhenStarted;
-    if (isSameVideo) {
-      sharedState.percentageWatched += savedPercentage;
-    }
-  });
-
-  const containerSelector = `${SELECTORS.TOGGLE_BUTTONS_NORMAL_VIDEO}, ${SELECTORS.TOGGLE_BUTTONS_SHORTS_VIDEO}`;
-  const anyButtonSelector = `:where(${containerSelector}) button[${DomAttribute.ARIA_PRESSED}]`;
-
-  function applyState() {
-    if (window.ytrUserInteracted) {
-      sharedState.isUserInteracted = true;
-    }
-
-    const isRated = Boolean(getRatedButton());
-    sharedState.isCurrentlyRated = isRated;
-
-    if (!sharedState.isUserInteracted) {
-      sharedState.isRatedInitially = isRated;
-    }
-
-    sharedState.isRatingResolved = true;
-
-    if (isRated || sharedState.isUserInteracted) {
-      void clearWatchedPercentage();
-    }
-  }
-
-  ratingWatchObserver = new MutationObserver(mutations => {
-    const isRelevant = mutations.some(
-      mutation =>
-        mutation.type === "childList" ||
-        (mutation.type === "attributes" &&
-          mutation.attributeName === DomAttribute.ARIA_PRESSED &&
-          isElement(mutation.target) &&
-          Boolean(mutation.target.closest(containerSelector)))
-    );
-    const isButtonPresent = Boolean(document.querySelector(anyButtonSelector));
-    if (!isRelevant || !isButtonPresent) {
-      return;
-    }
-
-    applyState();
-  });
-
-  ratingWatchObserver.observe(document, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: [DomAttribute.ARIA_PRESSED]
-  });
-
-  navigateFinishController = new AbortController();
-  document.addEventListener(YoutubeEvent.NAVIGATE_FINISH, applyState, {
-    once: true,
-    signal: navigateFinishController.signal
-  });
-
-  const isButtonPresentInitially = Boolean(document.querySelector(anyButtonSelector));
-  if (isInitialRatingCheckPending && isButtonPresentInitially) {
-    applyState();
-  }
-
-  isInitialRatingCheckPending = false;
 }
 
 export default defineContentScript({
@@ -177,48 +59,6 @@ export default defineContentScript({
 
     watchForInitialRating();
 
-    async function mountManager(manager: UiManager) {
-      const isAlreadyMounted = Boolean(document.querySelector(manager.name));
-      const isSkipped = manager.isMounting || isAlreadyMounted;
-      if (isSkipped) {
-        return;
-      }
-
-      const elAnchor = document.querySelector(manager.selector);
-      if (!elAnchor) {
-        return;
-      }
-
-      manager.isMounting = true;
-      manager.shadowUi = await createShadowRootUi(ctx, {
-        name: manager.name,
-        position: "inline",
-        append: manager.append,
-        anchor: manager.selector,
-        onMount(elShadowContainer) {
-          return mount(CsuiAutoLikePercent, { target: elShadowContainer });
-        },
-        onRemove(app) {
-          if (app) {
-            void unmount(app);
-          }
-        }
-      });
-      manager.shadowUi.mount();
-      manager.isMounting = false;
-    }
-
-    async function mountUi() {
-      await Promise.all(uiManagers.map(mountManager));
-    }
-
-    function unmountUi() {
-      for (const manager of uiManagers) {
-        manager.shadowUi?.remove();
-        manager.shadowUi = null;
-      }
-    }
-
     async function refreshIsSurfaceEnabled() {
       sharedState.isSurfaceEnabled = await getIsCurrentSurfaceEnabled();
     }
@@ -247,7 +87,7 @@ export default defineContentScript({
       const isMountAllowed = sharedState.hasMountedForCurrentNav || getIsFreshMountAllowed();
       if (isMountAllowed) {
         sharedState.hasMountedForCurrentNav = true;
-        void mountUi();
+        void mountUi(ctx);
       }
     }
 
@@ -345,27 +185,13 @@ export default defineContentScript({
       { capture: true }
     );
 
-    function markUserInteractedIfRateButton(event: Event) {
-      const { target: elTarget } = event;
-      const isTargetElement = isHtmlElement(elTarget);
-      if (!isTargetElement) {
-        return;
+    onRateButtonUse({
+      selector: `${SELECTORS.TOGGLE_BUTTONS_NORMAL_VIDEO}, ${SELECTORS.TOGGLE_BUTTONS_SHORTS_VIDEO}`,
+      callback() {
+        sharedState.isUserInteracted = true;
+        window.ytrUserInteracted = true;
+        void clearWatchedPercentage();
       }
-
-      const isInsideRateButtons = Boolean(
-        elTarget.closest(`${SELECTORS.TOGGLE_BUTTONS_NORMAL_VIDEO}, ${SELECTORS.TOGGLE_BUTTONS_SHORTS_VIDEO}`)
-      );
-      if (!isInsideRateButtons) {
-        return;
-      }
-
-      sharedState.isUserInteracted = true;
-      window.ytrUserInteracted = true;
-      void clearWatchedPercentage();
-    }
-
-    document.addEventListener("pointerdown", markUserInteractedIfRateButton, { capture: true });
-    document.addEventListener("keydown", markUserInteractedIfRateButton, { capture: true });
-    document.addEventListener("click", markUserInteractedIfRateButton);
+    });
   }
 });

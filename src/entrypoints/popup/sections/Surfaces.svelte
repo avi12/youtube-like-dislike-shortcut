@@ -1,8 +1,8 @@
 <script lang="ts">
   import ToggleSwitch from "@/entrypoints/popup/components/ToggleSwitch.svelte";
   import { keys } from "@/entrypoints/popup/sections/keyboard.svelte.js";
-  import { type EnabledSurfaces, settings } from "@/lib/settings";
-  import { Surface } from "@/lib/utils-initials";
+  import { type EnabledSurfaces, settings } from "@/lib/settings/settings";
+  import { Surface } from "@/lib/shared/utils-initials";
 
   interface Props {
     enabledSurfaces: EnabledSurfaces;

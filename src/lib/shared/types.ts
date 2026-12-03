@@ -1,4 +1,4 @@
-import { type initial } from "@/lib/utils-initials";
+import { type initial } from "@/lib/shared/utils-initials";
 
 export const enum Rating {
   LIKE = "like",

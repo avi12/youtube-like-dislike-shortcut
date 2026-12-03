@@ -1,5 +1,5 @@
-import { isMusicRateMessage, type MusicFocusMessage, PortName } from "@/lib/ytmusic-command";
-import { rateVideo } from "@/lib/ytr-buttons";
+import { rateVideo } from "@/lib/rating/ytr-buttons";
+import { isMusicRateMessage, type MusicFocusMessage, PortName } from "@/lib/shared/ytmusic-command";
 
 let activePort: Browser.runtime.Port | null = null;
 

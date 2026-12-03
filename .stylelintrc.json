@@ -3,7 +3,7 @@
   "ignoreFiles": [".claude/**", "build/**", "user-profiles/**", ".output/**"],
   "overrides": [
     {
-      "files": ["src/entrypoints/auto-like-percentage.content/CsuiAutoLikePercent.svelte"],
+      "files": ["src/lib/auto-like/CsuiAutoLikePercent.svelte"],
       "rules": {
         "declaration-no-important": null,
         "selector-no-qualifying-type": null

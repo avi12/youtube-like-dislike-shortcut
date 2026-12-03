@@ -1,5 +1,5 @@
-import { settings, type WatchProgress } from "@/lib/settings";
-import { UrlParam } from "@/lib/utils-initials";
+import { settings, type WatchProgress } from "@/lib/settings/settings";
+import { UrlParam } from "@/lib/shared/utils-initials";
 
 const MAXIMUM_REAL_SECONDS_BETWEEN_TIME_UPDATES = 1;
 const RETENTION_DAYS = 7;

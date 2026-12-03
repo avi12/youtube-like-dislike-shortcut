@@ -1,6 +1,6 @@
 <script lang="ts">
   import ThemeSwitch from "@/entrypoints/popup/Header/ThemeSwitch.svelte";
-  import { type ThemeMode } from "@/lib/theme-mode";
+  import { type ThemeMode } from "@/lib/settings/theme-mode";
 
   interface Props {
     selectedTheme: ThemeMode;

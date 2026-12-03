@@ -1,5 +1,5 @@
-import { type ButtonTriggers } from "@/lib/button-triggers";
-import { defaultAdditionalShortcuts, ShortcutType } from "@/lib/utils-initials";
+import { type ButtonTriggers } from "@/lib/settings/button-triggers";
+import { defaultAdditionalShortcuts, ShortcutType } from "@/lib/shared/utils-initials";
 
 export { defaultAdditionalShortcuts, ShortcutType };
 

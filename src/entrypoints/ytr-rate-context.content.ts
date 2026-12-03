@@ -1,16 +1,22 @@
-import { innertubeContextSchema } from "@/lib/innertube";
-import { YtcfgKey } from "@/lib/types";
+import { innertubeContextSchema } from "@/lib/rating/innertube";
+import {
+  type RateAction,
+  rateActionSchema,
+  type RateContext,
+  YtrMessage,
+  ytrMessenger
+} from "@/lib/rating/ytr-messaging";
+import { findRateParamInInnertube, RATE_PARAM_FIELD } from "@/lib/rating/ytr-rate-fetch";
+import { YtcfgKey } from "@/lib/shared/types";
 import {
   getElementByMutationObserver,
   SELECTORS,
   YoutubeEvent,
   YoutubeHost,
   YoutubePathname
-} from "@/lib/utils-initials";
-import { type RateAction, rateActionSchema, type RateContext, YtrMessage, ytrMessenger } from "@/lib/ytr-messaging";
-import { findRateParamInInnertube, RATE_PARAM_FIELD } from "@/lib/ytr-rate-fetch";
-import { z } from "@/lib/zod";
-import { createGuard } from "@/lib/zod-guard";
+} from "@/lib/shared/utils-initials";
+import { z } from "@/lib/shared/zod";
+import { createGuard } from "@/lib/shared/zod-guard";
 
 const isMoviePlayer = createGuard(
   z.looseObject({

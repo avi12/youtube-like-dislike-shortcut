@@ -1,11 +1,11 @@
+import { isRateRequest } from "@/lib/rating/ytr-messaging";
 import {
   isMusicCommand,
   isMusicFocusMessage,
   type MusicRateMessage,
   PortName,
   rateForMusicCommand
-} from "@/lib/ytmusic-command";
-import { isRateRequest } from "@/lib/ytr-messaging";
+} from "@/lib/shared/ytmusic-command";
 
 export default defineBackground(() => {
   const musicPortFocus = new Map<Browser.runtime.Port, boolean>();

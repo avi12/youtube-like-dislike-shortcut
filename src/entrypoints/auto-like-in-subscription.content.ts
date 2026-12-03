@@ -1,5 +1,11 @@
-import { isElement } from "@/lib/dom-guards";
-import { settings } from "@/lib/settings";
+import {
+  announceSubscriptionDecision,
+  resetSubscriptionDecision,
+  SubscriptionDecision
+} from "@/lib/auto-like/ytr-subscription-signal";
+import { getIsInLibrary, getIsSubscribed, getRateButtons, getRatedButton, rateVideo } from "@/lib/rating/ytr-buttons";
+import { settings } from "@/lib/settings/settings";
+import { isElement } from "@/lib/shared/dom-guards";
 import {
   addNavigationListener,
   DomAttribute,
@@ -9,13 +15,7 @@ import {
   OBSERVER_OPTIONS,
   SELECTORS,
   YoutubeHost
-} from "@/lib/utils-initials";
-import { getIsInLibrary, getIsSubscribed, getRateButtons, getRatedButton, rateVideo } from "@/lib/ytr-buttons";
-import {
-  announceSubscriptionDecision,
-  resetSubscriptionDecision,
-  SubscriptionDecision
-} from "@/lib/ytr-subscription-signal";
+} from "@/lib/shared/utils-initials";
 
 function getIsFollowing() {
   const { hostname } = location;

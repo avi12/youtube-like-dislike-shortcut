@@ -1,4 +1,4 @@
-import { SubscriptionDecision } from "@/lib/ytr-subscription-signal";
+import { SubscriptionDecision } from "@/lib/auto-like/ytr-subscription-signal";
 
 interface SharedState {
   percentageWatched: number;

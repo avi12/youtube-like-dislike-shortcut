@@ -2,8 +2,8 @@
   import AutoLike from "@/entrypoints/popup/sections/AutoLike.svelte";
   import KeyboardShortcut from "@/entrypoints/popup/sections/KeyboardShortcut.svelte";
   import { keys, ShortcutType } from "@/entrypoints/popup/sections/keyboard.svelte.js";
-  import { type EnabledSurfaces, settings } from "@/lib/settings";
-  import { isModifier } from "@/lib/utils-initials";
+  import { type EnabledSurfaces, settings } from "@/lib/settings/settings";
+  import { isModifier } from "@/lib/shared/utils-initials";
 
   interface Props {
     enabledSurfaces: EnabledSurfaces;

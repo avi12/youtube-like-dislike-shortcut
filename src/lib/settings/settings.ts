@@ -1,8 +1,8 @@
 import { storage } from "#imports";
-import { type ButtonTrigger, buttonTriggerSchema } from "@/lib/button-triggers";
-import { ThemeMode } from "@/lib/theme-mode";
-import { initial, StorageKey, Surface } from "@/lib/utils-initials";
-import { z } from "@/lib/zod";
+import { type ButtonTrigger, buttonTriggerSchema } from "@/lib/settings/button-triggers";
+import { ThemeMode } from "@/lib/settings/theme-mode";
+import { initial, StorageKey, Surface } from "@/lib/shared/utils-initials";
+import { z } from "@/lib/shared/zod";
 
 function createStoredTriggerSchema(fallback: ButtonTrigger) {
   const { primary, modifiers, secondary } = buttonTriggerSchema.shape;

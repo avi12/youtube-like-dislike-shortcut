@@ -1,4 +1,4 @@
-import type { z } from "@/lib/zod";
+import type { z } from "@/lib/shared/zod";
 
 // Page objects are validated in place and used as they are, since a parsed copy would lose their identity and `this`
 export function createGuard<Schema extends z.ZodType>(schema: Schema) {

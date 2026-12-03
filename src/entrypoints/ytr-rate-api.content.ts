@@ -1,7 +1,13 @@
-import { YoutubePathname } from "@/lib/utils-initials";
-import { isRateRequest, type RateAction, rateContextResultSchema, YtrMessage, ytrMessenger } from "@/lib/ytr-messaging";
-import { executeRateRequest, fetchRateParamsFromNext } from "@/lib/ytr-rate-fetch";
-import { buildSapisidAuthorization } from "@/lib/ytr-sapisid";
+import {
+  isRateRequest,
+  type RateAction,
+  rateContextResultSchema,
+  YtrMessage,
+  ytrMessenger
+} from "@/lib/rating/ytr-messaging";
+import { executeRateRequest, fetchRateParamsFromNext } from "@/lib/rating/ytr-rate-fetch";
+import { buildSapisidAuthorization } from "@/lib/rating/ytr-sapisid";
+import { YoutubePathname } from "@/lib/shared/utils-initials";
 
 // The answer comes from the page's MAIN world, which any page script can forge
 async function requestRateContext(action: RateAction) {

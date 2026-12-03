@@ -1,4 +1,4 @@
-import { ThemeMode } from "@/lib/theme-mode";
+import { ThemeMode } from "@/lib/settings/theme-mode";
 
 export const theme = $state<{
   selected: ThemeMode;
