@@ -1,3 +1,4 @@
+import { announceAutoLikeStopped } from "@/lib/auto-like/ytr-auto-like-stop";
 import { showRateBezel } from "@/lib/rating/ytr-bezel";
 import { RateAction, sendRateRequest } from "@/lib/rating/ytr-messaging";
 import { Rating } from "@/lib/shared/types";
@@ -163,6 +164,7 @@ export async function rateVideo(isLike: boolean | null) {
   }
 
   window.ytrUserInteracted = true;
+  announceAutoLikeStopped();
 
   const isAnyRateButtonPresent = Boolean(elLike ?? elDislike);
   if (!isAnyRateButtonPresent) {
