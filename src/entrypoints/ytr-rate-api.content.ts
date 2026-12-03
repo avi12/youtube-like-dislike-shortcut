@@ -5,7 +5,7 @@ import {
   YtrMessage,
   ytrMessenger
 } from "@/lib/rating/ytr-messaging";
-import { executeRateRequest, fetchRateParamsFromNext } from "@/lib/rating/ytr-rate-fetch";
+import { executeRateRequest, fetchRateParamsFromNext, toWebRateContext } from "@/lib/rating/ytr-rate-fetch";
 import { buildSapisidAuthorization } from "@/lib/rating/ytr-sapisid";
 import { YoutubePathname } from "@/lib/shared/utils-initials";
 
@@ -68,7 +68,7 @@ async function rateInEmbed(action: RateAction) {
     };
   }
 
-  const { context } = result;
+  const context = toWebRateContext(result.context);
   const Authorization = await buildSapisidAuthorization();
   if (!Authorization) {
     return {

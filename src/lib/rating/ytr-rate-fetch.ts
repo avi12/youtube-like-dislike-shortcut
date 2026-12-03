@@ -21,6 +21,30 @@ export const RATE_PARAM_FIELD: Record<RateAction, RateParamField> = {
   [RateAction.REMOVELIKE]: "removeLikeParams"
 };
 
+const WEB_CLIENT = {
+  name: "WEB",
+  nameNumber: 1,
+  majorVersion: "2"
+} as const;
+const MAJOR_VERSION_PATTERN = /^\d+/;
+
+// The embedded player's client gets no rate params from /next, so ask as the regular web client of the same build date
+export function toWebRateContext(context: RateContext) {
+  const clientVersion = context.clientVersion.replace(MAJOR_VERSION_PATTERN, WEB_CLIENT.majorVersion);
+  return {
+    ...context,
+    clientNameNumber: WEB_CLIENT.nameNumber,
+    clientVersion,
+    innertubeContext: {
+      client: {
+        ...context.innertubeContext.client,
+        clientName: WEB_CLIENT.name,
+        clientVersion
+      }
+    }
+  } satisfies RateContext;
+}
+
 interface RateRequestBody {
   context: InnertubeContext;
   target: { videoId: string };
