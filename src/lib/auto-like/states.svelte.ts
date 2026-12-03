@@ -1,4 +1,7 @@
+import { getIsOwnVideo } from "@/lib/auto-like/ytr-own-video";
 import { SubscriptionDecision } from "@/lib/auto-like/ytr-subscription-signal";
+import { settings } from "@/lib/settings/settings";
+import { initial } from "@/lib/shared/utils-initials";
 
 interface SharedState {
   percentageWatched: number;
@@ -12,6 +15,8 @@ interface SharedState {
   isLiveOrPremiere: boolean;
   isShorts: boolean;
   isAutoLikeEnabled: boolean;
+  autoLikeThreshold: number;
+  isOwnVideo: boolean | undefined;
   isSurfaceEnabled: boolean;
   subscriptionDecision: SubscriptionDecision | undefined;
   hasMountedForCurrentNav: boolean;
@@ -30,18 +35,51 @@ export const sharedState: SharedState = $state({
   isLiveOrPremiere: false,
   isShorts: false,
   isAutoLikeEnabled: false,
+  autoLikeThreshold: initial.autoLikeThreshold,
+  isOwnVideo: undefined,
   isSurfaceEnabled: true,
   subscriptionDecision: undefined,
   hasMountedForCurrentNav: false,
   lastHref: ""
 });
 
+export async function syncAutoLikeThreshold() {
+  settings.autoLikeThreshold.watch(threshold => {
+    sharedState.autoLikeThreshold = threshold;
+  });
+  sharedState.autoLikeThreshold = await settings.autoLikeThreshold.read();
+}
+
+export async function resolveIsOwnVideo() {
+  if (sharedState.isOwnVideo !== undefined) {
+    return;
+  }
+
+  const hrefWhenAsked = location.href;
+  const isOwnVideo = await getIsOwnVideo();
+  const isSameVideo = location.href === hrefWhenAsked;
+  if (isSameVideo) {
+    sharedState.isOwnVideo = isOwnVideo;
+  }
+}
+
+// Ends counting for the current video, however it got rated or unrated
+export function stopAutoLiking() {
+  sharedState.isUserInteracted = true;
+  window.ytrUserInteracted = true;
+}
+
+export function getIsAutoLikePending() {
+  const { isUserInteracted, isRatedInitially, isCurrentlyRated } = sharedState;
+  return !isUserInteracted && !isRatedInitially && !isCurrentlyRated;
+}
+
 export function getIsUnmountRequired() {
   if (!sharedState.isAutoLikeEnabled || !sharedState.isSurfaceEnabled) {
     return true;
   }
 
-  if (sharedState.isShorts || sharedState.isLiveOrPremiere) {
+  if (sharedState.isShorts || sharedState.isLiveOrPremiere || sharedState.isOwnVideo) {
     return true;
   }
 
@@ -61,15 +99,8 @@ export function getIsFreshMountAllowed() {
     return false;
   }
 
-  if (!sharedState.isRatingResolved) {
-    return false;
-  }
-
-  if (sharedState.isRatedInitially || sharedState.isCurrentlyRated) {
-    return false;
-  }
-
-  return !sharedState.isUserInteracted;
+  const isVideoResolved = sharedState.isRatingResolved && sharedState.isOwnVideo === false;
+  return isVideoResolved && getIsAutoLikePending();
 }
 
 export function watchMountState(syncUi: () => void) {

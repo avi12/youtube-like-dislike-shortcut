@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { sharedState } from "./states.svelte";
+  import { getIsAutoLikePending, sharedState } from "./states.svelte";
 
   const percentageDisplay = $derived(
     Intl.NumberFormat("en-US", {
@@ -7,9 +7,28 @@
       minimumFractionDigits: 2
     }).format(sharedState.percentageWatched / 100)
   );
+
+  // YouTube's tooltip targets its parent, and can't find a sibling that an extension added to YouTube's own elements.
+  // Inside the host it also gets the page's positioning CSS, and shows through the slot below
+  function moveIntoHost(elTooltip: HTMLElement) {
+    const root = elTooltip.getRootNode();
+    if (!(root instanceof ShadowRoot)) {
+      return;
+    }
+
+    root.host.append(elTooltip);
+    return () => elTooltip.remove();
+  }
 </script>
 
 {percentageDisplay}
+<svelte:element this={"slot"} />
+
+{#if getIsAutoLikePending()}
+  <tp-yt-paper-tooltip {@attach moveIntoHost} position="top">
+    Auto-liking at {sharedState.autoLikeThreshold}% watch time
+  </tp-yt-paper-tooltip>
+{/if}
 
 <style>
   :host {
@@ -22,6 +41,11 @@
     font-size: 1.4rem !important;
     font-variant-numeric: tabular-nums !important;
     white-space: nowrap !important;
+  }
+
+  ::slotted(tp-yt-paper-tooltip) {
+    font-weight: 400;
+    line-height: normal;
   }
 
   :host(ytr-percentage-music[data-append="after"]) {

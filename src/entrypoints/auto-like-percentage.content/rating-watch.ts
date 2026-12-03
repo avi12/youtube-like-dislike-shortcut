@@ -1,4 +1,4 @@
-import { sharedState } from "@/lib/auto-like/states.svelte";
+import { resolveIsOwnVideo, sharedState } from "@/lib/auto-like/states.svelte";
 import { clearWatchedPercentage, loadWatchedPercentage } from "@/lib/auto-like/watch-progress";
 import { getRatedButton } from "@/lib/rating/ytr-buttons";
 import { isElement } from "@/lib/shared/dom-guards";
@@ -17,6 +17,7 @@ export function watchForInitialRating() {
   sharedState.isRatingResolved = false;
   sharedState.isRatedInitially = false;
   sharedState.isCurrentlyRated = false;
+  sharedState.isOwnVideo = undefined;
   sharedState.isUserInteracted = false;
   sharedState.percentageWatched = 0;
   sharedState.lastTimeUpdate = 0;
@@ -46,6 +47,7 @@ export function watchForInitialRating() {
     }
 
     sharedState.isRatingResolved = true;
+    void resolveIsOwnVideo();
 
     if (isRated || sharedState.isUserInteracted) {
       void clearWatchedPercentage();

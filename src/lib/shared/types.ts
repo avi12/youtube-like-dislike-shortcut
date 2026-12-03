@@ -23,7 +23,6 @@ declare global {
   interface Window {
     ytrUserInteracted: boolean;
     ytrAutoLikeEnabled: typeof initial.isAutoLike;
-    ytrAutoLikeThreshold: typeof initial.autoLikeThreshold;
     ytrLastButtonTriggers: typeof initial.buttonTriggers;
     ytcfg?: { get: (key: YtcfgKey) => unknown };
     ytInitialData?: unknown;

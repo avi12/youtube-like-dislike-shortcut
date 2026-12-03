@@ -2,10 +2,14 @@ import { onRateButtonUse } from "@/lib/auto-like/rate-button-use";
 import {
   getIsFreshMountAllowed,
   getIsUnmountRequired,
+  resolveIsOwnVideo,
   sharedState,
+  stopAutoLiking,
+  syncAutoLikeThreshold,
   watchMountState
 } from "@/lib/auto-like/states.svelte";
 import { clearWatchedPercentage, getWatchedSeconds, saveWatchedPercentage } from "@/lib/auto-like/watch-progress";
+import { onAutoLikeStopped } from "@/lib/auto-like/ytr-auto-like-stop";
 import { getSubscriptionDecision, onSubscriptionDecision } from "@/lib/auto-like/ytr-subscription-signal";
 import { rateVideo } from "@/lib/rating/ytr-buttons";
 import { settings } from "@/lib/settings/settings";
@@ -16,7 +20,8 @@ import {
   getVisibleElement,
   OBSERVER_OPTIONS,
   SELECTORS,
-  Surface
+  Surface,
+  YoutubePathname
 } from "@/lib/shared/utils-initials";
 
 import { mountUi, unmountUi } from "./counter-mounts";
@@ -47,11 +52,9 @@ export default defineContentScript({
     });
     sharedState.subscriptionDecision = getSubscriptionDecision();
 
-    [window.ytrAutoLikeEnabled, window.ytrAutoLikeThreshold] = await Promise.all([
-      settings.isAutoLike.read(),
-      settings.autoLikeThreshold.read()
-    ]);
-    sharedState.isAutoLikeEnabled = window.ytrAutoLikeEnabled;
+    const [isAutoLike] = await Promise.all([settings.isAutoLike.read(), syncAutoLikeThreshold()]);
+    window.ytrAutoLikeEnabled = isAutoLike;
+    sharedState.isAutoLikeEnabled = isAutoLike;
     sharedState.isSurfaceEnabled = await getIsCurrentSurfaceEnabled();
     watchIsCurrentSurfaceEnabled(isEnabled => {
       sharedState.isSurfaceEnabled = isEnabled;
@@ -95,6 +98,12 @@ export default defineContentScript({
 
     new MutationObserver(() => {
       handleIfNavigated();
+
+      // A paused video fires no timeupdate, so page changes retry until the player answers
+      if (location.pathname === YoutubePathname.WATCH) {
+        void resolveIsOwnVideo();
+      }
+
       syncUi();
     }).observe(document, OBSERVER_OPTIONS);
 
@@ -103,10 +112,16 @@ export default defineContentScript({
       sharedState.isAutoLikeEnabled = window.ytrAutoLikeEnabled;
     });
 
+    onAutoLikeStopped(() => {
+      stopAutoLiking();
+      void clearWatchedPercentage();
+    });
+
     document.addEventListener(
       "timeupdate",
       async event => {
         handleIfNavigated();
+        void resolveIsOwnVideo();
 
         if (window.ytrUserInteracted) {
           sharedState.isUserInteracted = true;
@@ -145,7 +160,8 @@ export default defineContentScript({
           return;
         }
 
-        if (sharedState.isLiveOrPremiere) {
+        // Own uploads never count, and neither does a video whose owner is still unknown
+        if (sharedState.isLiveOrPremiere || sharedState.isOwnVideo !== false) {
           sharedState.lastTimeUpdate = currentTime;
           return;
         }
@@ -169,12 +185,15 @@ export default defineContentScript({
           const isAutoLikeTriggered =
             window.ytrAutoLikeEnabled &&
             sharedState.isSurfaceEnabled &&
-            sharedState.percentageWatched >= window.ytrAutoLikeThreshold &&
+            sharedState.isRatingResolved &&
+            sharedState.percentageWatched >= sharedState.autoLikeThreshold &&
             !sharedState.isLiveOrPremiere &&
             !sharedState.isUserInteracted &&
             !sharedState.isRatedInitially &&
             !sharedState.isCurrentlyRated;
           if (isAutoLikeTriggered) {
+            // The API fallback changes nothing on the page, so finish here instead of waiting to see a rating
+            stopAutoLiking();
             await rateVideo(true);
             await clearWatchedPercentage();
           }
@@ -188,8 +207,7 @@ export default defineContentScript({
     onRateButtonUse({
       selector: `${SELECTORS.TOGGLE_BUTTONS_NORMAL_VIDEO}, ${SELECTORS.TOGGLE_BUTTONS_SHORTS_VIDEO}`,
       callback() {
-        sharedState.isUserInteracted = true;
-        window.ytrUserInteracted = true;
+        stopAutoLiking();
         void clearWatchedPercentage();
       }
     });

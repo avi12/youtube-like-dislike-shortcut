@@ -5,10 +5,14 @@ import { onRateButtonUse } from "@/lib/auto-like/rate-button-use";
 import {
   getIsFreshMountAllowed,
   getIsUnmountRequired,
+  resolveIsOwnVideo,
   sharedState,
+  stopAutoLiking,
+  syncAutoLikeThreshold,
   watchMountState
 } from "@/lib/auto-like/states.svelte";
 import { getWatchedSeconds } from "@/lib/auto-like/watch-progress";
+import { onAutoLikeStopped } from "@/lib/auto-like/ytr-auto-like-stop";
 import { getSubscriptionDecision, onSubscriptionDecision } from "@/lib/auto-like/ytr-subscription-signal";
 import { getRatedButton, rateVideo } from "@/lib/rating/ytr-buttons";
 import { YtrMessage, ytrMessenger } from "@/lib/rating/ytr-messaging";
@@ -65,6 +69,7 @@ function watchForInitialRating() {
   sharedState.isRatingResolved = false;
   sharedState.isRatedInitially = false;
   sharedState.isCurrentlyRated = false;
+  sharedState.isOwnVideo = undefined;
   window.ytrUserInteracted = false;
 
   const anyButtonSelector = `${SELECTORS.TOGGLE_BUTTONS_MUSIC_VIDEO} button[${DomAttribute.ARIA_PRESSED}]`;
@@ -83,6 +88,7 @@ function watchForInitialRating() {
     }
 
     sharedState.isRatingResolved = true;
+    void resolveIsOwnVideo();
   }
 
   ratingWatchObserver = new MutationObserver(mutations => {
@@ -143,11 +149,9 @@ export default defineContentScript({
     });
     sharedState.subscriptionDecision = getSubscriptionDecision();
 
-    [window.ytrAutoLikeEnabled, window.ytrAutoLikeThreshold] = await Promise.all([
-      settings.isAutoLike.read(),
-      settings.autoLikeThreshold.read()
-    ]);
-    sharedState.isAutoLikeEnabled = window.ytrAutoLikeEnabled;
+    const [isAutoLike] = await Promise.all([settings.isAutoLike.read(), syncAutoLikeThreshold()]);
+    window.ytrAutoLikeEnabled = isAutoLike;
+    sharedState.isAutoLikeEnabled = isAutoLike;
     sharedState.isSurfaceEnabled = await getIsCurrentSurfaceEnabled();
     watchIsCurrentSurfaceEnabled(isEnabled => {
       sharedState.isSurfaceEnabled = isEnabled;
@@ -248,6 +252,7 @@ export default defineContentScript({
 
     new MutationObserver(() => {
       handleIfTrackChanged();
+      void resolveIsOwnVideo();
       syncUi();
     }).observe(document, OBSERVER_OPTIONS);
 
@@ -256,10 +261,13 @@ export default defineContentScript({
       sharedState.isAutoLikeEnabled = window.ytrAutoLikeEnabled;
     });
 
+    onAutoLikeStopped(stopAutoLiking);
+
     document.addEventListener(
       "timeupdate",
       async event => {
         handleIfTrackChanged();
+        void resolveIsOwnVideo();
 
         const isUserInteractedGlobal = window.ytrUserInteracted;
         if (isUserInteractedGlobal) {
@@ -281,7 +289,9 @@ export default defineContentScript({
 
         const { currentTime } = elTarget;
         const duration = getTrackDuration();
-        if (getIsAdPlaying()) {
+        // Own uploads never count, and neither does a track whose owner is still unknown
+        const isCountingSkipped = getIsAdPlaying() || sharedState.isOwnVideo !== false;
+        if (isCountingSkipped) {
           sharedState.lastTimeUpdate = currentTime;
           return;
         }
@@ -302,11 +312,14 @@ export default defineContentScript({
           const isAutoLikeTriggered =
             window.ytrAutoLikeEnabled &&
             sharedState.isSurfaceEnabled &&
-            sharedState.percentageWatched >= window.ytrAutoLikeThreshold &&
+            sharedState.isRatingResolved &&
+            sharedState.percentageWatched >= sharedState.autoLikeThreshold &&
             !sharedState.isUserInteracted &&
             !sharedState.isRatedInitially &&
             !sharedState.isCurrentlyRated;
           if (isAutoLikeTriggered) {
+            // The API fallback changes nothing on the page, so finish here instead of waiting to see a rating
+            stopAutoLiking();
             await rateVideo(true);
           }
         }
@@ -318,10 +331,7 @@ export default defineContentScript({
 
     onRateButtonUse({
       selector: SELECTORS.TOGGLE_BUTTONS_MUSIC_VIDEO,
-      callback() {
-        sharedState.isUserInteracted = true;
-        window.ytrUserInteracted = true;
-      }
+      callback: stopAutoLiking
     });
   }
 });
