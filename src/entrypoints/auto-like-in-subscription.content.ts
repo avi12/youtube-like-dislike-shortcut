@@ -1,3 +1,5 @@
+import { onAutoLikeStopped } from "@/lib/auto-like/ytr-auto-like-stop";
+import { getIsOwnVideo } from "@/lib/auto-like/ytr-own-video";
 import {
   announceSubscriptionDecision,
   resetSubscriptionDecision,
@@ -69,6 +71,30 @@ async function autoLikeIfSubscribed(_?: MutationRecord[], observer?: MutationObs
     return false;
   }
 
+  const hrefWhenAsked = location.href;
+  const isOwnVideo = await getIsOwnVideo();
+  const isNavigatedAway = location.href !== hrefWhenAsked;
+  if (isNavigatedAway) {
+    return false;
+  }
+
+  // Another observer may have settled this video while the player was answering
+  if (isNavigationHandled) {
+    observer?.disconnect();
+    return true;
+  }
+
+  if (isOwnVideo === undefined) {
+    return false;
+  }
+
+  if (isOwnVideo) {
+    announceSubscriptionDecision(SubscriptionDecision.RELEASED);
+    isNavigationHandled = true;
+    observer?.disconnect();
+    return true;
+  }
+
   announceSubscriptionDecision(SubscriptionDecision.CLAIMED);
   isNavigationHandled = true;
   await rateVideo(true);
@@ -101,6 +127,11 @@ async function handleUserSubscribed() {
 
   isNavigationHandled = true;
   await rateVideo(true);
+}
+
+function stopForCurrentVideo() {
+  isNavigationHandled = true;
+  isUserSubscribeClickPending = false;
 }
 
 function markUserSubscribeClick(event: Event) {
@@ -183,6 +214,7 @@ export default defineContentScript({
     lastUrl = location.href;
     lastTitle = document.title;
 
+    onAutoLikeStopped(stopForCurrentVideo);
     document.addEventListener("click", markUserSubscribeClick, { capture: true });
     document.addEventListener("keydown", markUserSubscribeClick, { capture: true });
 
