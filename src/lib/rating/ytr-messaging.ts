@@ -14,7 +14,8 @@ export const rateActionSchema = z.enum(RateAction);
 
 export enum YtrMessage {
   GET_RATE_CONTEXT = "ytr-rate:getRateContext",
-  TRACK_VIDEO_ID_CHANGED = "ytr-rate:trackVideoIdChanged"
+  TRACK_VIDEO_ID_CHANGED = "ytr-rate:trackVideoIdChanged",
+  GET_IS_OWN_VIDEO = "ytr-rate:getIsOwnVideo"
 }
 
 const rateResultSchema = z.object({
@@ -44,6 +45,7 @@ type RateContextResult = z.infer<typeof rateContextResultSchema>;
 interface YtrProtocol {
   [YtrMessage.GET_RATE_CONTEXT]: (action: RateAction) => RateContextResult | null;
   [YtrMessage.TRACK_VIDEO_ID_CHANGED]: (videoId: string) => void;
+  [YtrMessage.GET_IS_OWN_VIDEO]: () => boolean | null;
 }
 
 export const ytrMessenger = defineCustomEventMessaging<YtrProtocol>({ namespace: "ytr" });

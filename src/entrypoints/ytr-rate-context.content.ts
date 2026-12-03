@@ -9,14 +9,33 @@ import {
 import { findRateParamInInnertube, RATE_PARAM_FIELD } from "@/lib/rating/ytr-rate-fetch";
 import { YtcfgKey } from "@/lib/shared/types";
 import {
+  getCurrentSurface,
   getElementByMutationObserver,
   SELECTORS,
+  Surface,
+  UrlParam,
   YoutubeEvent,
   YoutubeHost,
   YoutubePathname
 } from "@/lib/shared/utils-initials";
 import { z } from "@/lib/shared/zod";
 import { createGuard } from "@/lib/shared/zod-guard";
+
+const isPlayerWithResponse = createGuard(
+  z.looseObject({
+    getPlayerResponse: z.function({
+      input: [],
+      output: z.unknown()
+    })
+  })
+);
+
+const playerResponseSchema = z.object({
+  videoDetails: z.object({
+    videoId: z.string(),
+    isOwnerViewing: z.boolean().optional()
+  })
+});
 
 const isMoviePlayer = createGuard(
   z.looseObject({
@@ -56,6 +75,34 @@ function getVideoId() {
 
   const elTrailer = document.querySelector(SELECTORS.CHANNEL_TRAILER_PLAYER);
   return trailerPlayerSchema.safeParse(elTrailer).data?.data.videoId ?? "";
+}
+
+function getAddressVideoId() {
+  if (location.hostname === YoutubeHost.MUSIC) {
+    return getPlayerVideoId();
+  }
+
+  if (getCurrentSurface() === Surface.SHORTS) {
+    return location.pathname.slice(YoutubePathname.SHORTS.length);
+  }
+
+  return new URLSearchParams(location.search).get(UrlParam.VIDEO_ID);
+}
+
+// Right after a navigation the player still describes the previous video, so answer only once it caught up
+function getIsPlayerOwnVideo() {
+  const isShorts = getCurrentSurface() === Surface.SHORTS;
+  const elPlayer: unknown = document.querySelector(isShorts ? SELECTORS.SHORTS_PLAYER : SELECTORS.MOVIE_PLAYER);
+  if (!isPlayerWithResponse(elPlayer)) {
+    return null;
+  }
+
+  const { videoDetails } = playerResponseSchema.safeParse(elPlayer.getPlayerResponse()).data ?? {};
+  if (!videoDetails || videoDetails.videoId !== getAddressVideoId()) {
+    return null;
+  }
+
+  return videoDetails.isOwnerViewing ?? false;
 }
 
 function readConfig<Schema extends z.ZodType>({ key, schema }: { key: YtcfgKey; schema: Schema }) {
@@ -163,6 +210,7 @@ export default defineContentScript({
   allFrames: true,
   main() {
     ytrMessenger.onMessage(YtrMessage.GET_RATE_CONTEXT, ({ data }) => getContextForRate(rateActionSchema.parse(data)));
+    ytrMessenger.onMessage(YtrMessage.GET_IS_OWN_VIDEO, getIsPlayerOwnVideo);
     void watchTrackVideoId();
   }
 });

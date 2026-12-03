@@ -34,7 +34,8 @@ export enum SELECTORS {
   TITLE = "title",
   YTD_APP = "ytd-app",
   CHANNEL_TRAILER_PLAYER = "ytd-channel-video-player-renderer",
-  MOVIE_PLAYER = "#movie_player"
+  MOVIE_PLAYER = "#movie_player",
+  SHORTS_PLAYER = "#shorts-player"
 }
 
 export enum DomAttribute {
