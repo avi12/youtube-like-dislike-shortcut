@@ -39,3 +39,7 @@ user-profiles/
 # Lint cache
 .verify/
 .svelte-check/
+
+# Build leftovers of the dev server that used to live in this repository
+dev-server/
+tools/
