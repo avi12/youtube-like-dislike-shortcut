@@ -11,6 +11,10 @@ on:
       tag:
         description: Release tag to publish (defaults to the SCHEDULED_RELEASE_TAG variable)
         required: false
+      dry_run:
+        description: Only validate the packages and credentials
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -22,6 +26,7 @@ jobs:
     env:
       RELEASE_TAG: ${{ inputs.tag || vars.SCHEDULED_RELEASE_TAG }}
       GH_TOKEN: ${{ github.token }}
+      DRY_RUN_FLAG: ${{ inputs.dry_run && '--dry-run' || '' }}
     steps:
       - name: Require a release tag
         run: test -n "$RELEASE_TAG" || { echo "::error::No release tag scheduled"; exit 1; }
@@ -47,15 +52,15 @@ jobs:
 
       - name: Publish to the Chrome Web Store
         if: ${{ !cancelled() }}
-        run: bunx web-ext-deploy@1.1.4 env --publish-only chrome
+        run: bunx web-ext-deploy@1.1.4 env --publish-only chrome $DRY_RUN_FLAG
 
       - name: Publish to Firefox Add-ons
         if: ${{ !cancelled() }}
-        run: bunx web-ext-deploy@1.1.4 env --publish-only firefox
+        run: bunx web-ext-deploy@1.1.4 env --publish-only firefox $DRY_RUN_FLAG
 
       - name: Publish to Opera Add-ons
         if: ${{ !cancelled() }}
-        run: bunx web-ext-deploy@1.1.4 env --publish-only opera
+        run: bunx web-ext-deploy@1.1.4 env --publish-only opera $DRY_RUN_FLAG
 
       - name: Disable this schedule after a full deploy
         if: ${{ github.event_name == 'schedule' && success() }}
