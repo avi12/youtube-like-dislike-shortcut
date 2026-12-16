@@ -1,0 +1,62 @@
+# Publishes the GitHub release named by the SCHEDULED_RELEASE_TAG repository variable to the stores
+# at the scheduled time, then disables itself so the yearly cron never fires twice.
+# For the next scheduled release: set the variable, update the cron, run `gh workflow enable`.
+name: Scheduled store deploy
+
+on:
+  schedule:
+    - cron: "0 8 1 1 *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (defaults to the SCHEDULED_RELEASE_TAG variable)
+        required: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag || vars.SCHEDULED_RELEASE_TAG }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Require a release tag
+        run: test -n "$RELEASE_TAG" || { echo "::error::No release tag scheduled"; exit 1; }
+
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Download the release's packages
+        run: gh release download "$RELEASE_TAG" --dir build --pattern "*.zip"
+
+      - name: Write the store credentials
+        env:
+          CHROME_ENV: ${{ secrets.CHROME_ENV }}
+          FIREFOX_ENV: ${{ secrets.FIREFOX_ENV }}
+          OPERA_ENV: ${{ secrets.OPERA_ENV }}
+        run: |
+          printf '%s\n' "$CHROME_ENV" > chrome.env
+          printf '%s\n' "$FIREFOX_ENV" > firefox.env
+          printf '%s\n' "$OPERA_ENV" > opera.env
+
+      - name: Publish to the Chrome Web Store
+        if: ${{ !cancelled() }}
+        run: bunx web-ext-deploy@1.1.4 env --publish-only chrome
+
+      - name: Publish to Firefox Add-ons
+        if: ${{ !cancelled() }}
+        run: bunx web-ext-deploy@1.1.4 env --publish-only firefox
+
+      - name: Publish to Opera Add-ons
+        if: ${{ !cancelled() }}
+        run: bunx web-ext-deploy@1.1.4 env --publish-only opera
+
+      - name: Disable this schedule after a full deploy
+        if: ${{ github.event_name == 'schedule' && success() }}
+        run: gh workflow disable "${{ github.workflow }}" --repo "${{ github.repository }}"
