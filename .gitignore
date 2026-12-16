@@ -35,6 +35,10 @@ opera.env
 *.sw?
 user-profiles/
 .claude/settings.local.json
+.claude/worktrees/
+
+# Chrome for Testing download used by browser test tooling
+.chrome-for-testing/
 
 # Lint cache
 .verify/
