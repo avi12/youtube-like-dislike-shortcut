@@ -34,6 +34,8 @@ const uiManagers: UiManager[] = [
   }
 ];
 
+let mountGeneration = 0;
+
 async function mountManager({ ctx, manager }: { ctx: ContentScriptContext; manager: UiManager }) {
   const isAlreadyMounted = Boolean(document.querySelector(manager.name));
   const isSkipped = manager.isMounting || isAlreadyMounted;
@@ -47,7 +49,8 @@ async function mountManager({ ctx, manager }: { ctx: ContentScriptContext; manag
   }
 
   manager.isMounting = true;
-  manager.shadowUi = await createShadowRootUi(ctx, {
+  const generationWhenStarted = mountGeneration;
+  const shadowUi = await createShadowRootUi(ctx, {
     name: manager.name,
     position: "inline",
     append: manager.append,
@@ -61,8 +64,15 @@ async function mountManager({ ctx, manager }: { ctx: ContentScriptContext; manag
       }
     }
   });
-  manager.shadowUi.mount();
   manager.isMounting = false;
+
+  const isStale = generationWhenStarted !== mountGeneration || !document.querySelector(manager.selector);
+  if (isStale) {
+    return;
+  }
+
+  manager.shadowUi = shadowUi;
+  shadowUi.mount();
 }
 
 export async function mountUi(ctx: ContentScriptContext) {
@@ -77,6 +87,7 @@ export async function mountUi(ctx: ContentScriptContext) {
 }
 
 export function unmountUi() {
+  mountGeneration++;
   for (const manager of uiManagers) {
     manager.shadowUi?.remove();
     manager.shadowUi = null;
